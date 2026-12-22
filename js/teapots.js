@@ -21,6 +21,12 @@
       .replace(/"/g, '&quot;');
   }
 
+  /* Material Icons glyphs as inline SVG; see .icon in css/style.css. */
+  function svgIcon(path) {
+    return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' +
+      path + '"/></svg>';
+  }
+
   function init() {
     const triggers = document.querySelectorAll('[data-teapot-gallery]');
 
@@ -38,7 +44,7 @@
       '<div class="lightbox__backdrop" data-close></div>' +
       '<div class="lightbox__dialog" role="dialog" aria-modal="true" aria-label="Utah teapot collection" tabindex="-1">' +
         '<button type="button" class="lightbox__close" data-close aria-label="Close gallery">' +
-          '<i class="material-icons">close</i>' +
+          svgIcon('M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z') +
         '</button>' +
         '<div class="lightbox__viewport">' +
           '<div class="lightbox__track">' +
@@ -52,10 +58,10 @@
           '</div>' +
         '</div>' +
         '<button type="button" class="lightbox__nav lightbox__nav--prev" aria-label="Previous photo">' +
-          '<i class="material-icons">chevron_left</i>' +
+          svgIcon('M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z') +
         '</button>' +
         '<button type="button" class="lightbox__nav lightbox__nav--next" aria-label="Next photo">' +
-          '<i class="material-icons">chevron_right</i>' +
+          svgIcon('M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z') +
         '</button>' +
         '<div class="lightbox__caption">' +
           '<div class="lightbox__caption-text">' +

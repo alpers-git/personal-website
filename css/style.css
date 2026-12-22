@@ -163,6 +163,20 @@ img {
     max-width: 100%;
 }
 
+/* Icons are inline SVG (<svg class="icon">), never icon-font ligatures: such a
+   font draws a word like "chevron_right" as an arrow, but search engines index
+   the word, and it showed up in the site's Google result. Sized in em like the
+   glyphs they replaced, so 24px (the old .material-icons size) unless a
+   font-size on the icon says otherwise. */
+.icon {
+    display: block;
+    flex: 0 0 auto;
+    width: 1em;
+    height: 1em;
+    font-size: 24px;
+    fill: currentColor;
+}
+
 /* Materialize sizes parallax images with min-width/min-height, which raises the
    two axes independently: a viewport wider than the image's own aspect ratio
    grows the width while the height stays at its intrinsic value, and the
@@ -329,13 +343,11 @@ nav .nav-wrapper > a:not(.sidenav-trigger) {
     cursor: pointer;
 }
 
-.nav-social-toggle i {
-    font-size: 1.4rem;
-    line-height: 1;
+.nav-social-toggle .icon {
     transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nav-social-toggle.is-open i {
+.nav-social-toggle.is-open .icon {
     transform: rotate(180deg);
 }
 
@@ -645,11 +657,6 @@ nav ul.nav-links li.nav-dropdown > a {
     cursor: pointer;
     transform: translateY(-50%);
     transition: color var(--ease), transform var(--ease);
-}
-
-.nav-dropdown__toggle i {
-    font-size: 1.5rem;
-    line-height: 1;
 }
 
 .nav-dropdown:hover .nav-dropdown__toggle,
@@ -1569,10 +1576,8 @@ body.has-lightbox {
 /* The icon sits in its own tinted chip, which gives the row a fixed visual
    anchor at its left edge instead of a floating glyph.
 
-   This is an icon *font* glyph, so it is sized with font-size — width/height
-   would only size the box, not the character. The overrides for display and
-   font-size beat Google's own `.material-symbols-outlined` rule because
-   style.css is the later stylesheet at equal specificity. */
+   The font-size here sizes the glyph: the SVG inside inherits it and is 1em
+   square (see .icon). */
 .pub-browse-all__icon {
     flex: 0 0 auto;
     display: inline-flex;
@@ -1585,6 +1590,10 @@ body.has-lightbox {
     font-size: 1.5rem;
     line-height: 1;
     transition: background-color var(--ease);
+}
+
+.pub-browse-all__icon .icon {
+    font-size: inherit;
 }
 
 .pub-browse-all__text {

@@ -22,11 +22,6 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Condensed:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-  <!-- Subset to the single glyph used (the "all publications" card). Requesting
-       the full axis ranges pulled the whole variable font for one icon. -->
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=book_5">
   <script src="https://code.iconify.design/1/1.0.7/iconify.min.js"></script>
 
   <!--Import materialize.css first so our own styles can override it-->
@@ -42,7 +37,8 @@
       <!-- Mobile only: reveals the social strip. Hidden above 992px, where the
            icons are always on show. -->
       <button type="button" class="nav-social-toggle" aria-label="Show social links" aria-expanded="false"
-        aria-controls="nav-socials"><i class="material-icons">chevron_right</i></button>
+        aria-controls="nav-socials"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" /></svg></button>
 
       <div class="nav-socials" id="nav-socials">
         <a class="nav-social" href="https://github.com/alpers-git" target="_blank" rel="noopener noreferrer"
@@ -65,7 +61,8 @@
         <li class="nav-dropdown">
           <a id="research-tab" href="#research">Research</a>
           <button type="button" class="nav-dropdown__toggle" aria-label="Open publications menu"
-            aria-expanded="false"><i class="material-icons">arrow_drop_down</i></button>
+            aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M7 10l5 5 5-5z" /></svg></button>
           <div class="nav-dropdown__menu">
             <a href="publications.html">All publications</a>
           </div>
@@ -73,7 +70,8 @@
         <li class="nav-dropdown">
           <a href="img-diff.html">Tools</a>
           <button type="button" class="nav-dropdown__toggle" aria-label="Open tools menu"
-            aria-expanded="false"><i class="material-icons">arrow_drop_down</i></button>
+            aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M7 10l5 5 5-5z" /></svg></button>
           <div class="nav-dropdown__menu">
             <a href="img-diff.html">Image diff.</a>
           </div>
@@ -309,7 +307,10 @@
       <h4 class="center">Feel free to contact me!</h4>
       <div class="contact-grid">
         <div>
-          <h5 class="contact-heading"><i class="material-icons">mail</i> Email</h5>
+          <h5 class="contact-heading"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+            </svg> Email</h5>
           <p>
             <img class="email-part" src="images/email1.png" alt="alpersahistan" width="102" height="21">@gmail.com
             OR
