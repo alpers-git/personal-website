@@ -112,6 +112,74 @@ body.mesh-bg {
     }
 }
 
+/* The drifting version (js/mesh-motion.js, desktops only) draws the same mesh
+   on this canvas and takes the tile away while it does. Fixed behind the page
+   and below the picture banners, whose images Materialize puts at z-index -1. */
+body.mesh-bg.mesh-live {
+    background-image: none;
+}
+
+.mesh-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    pointer-events: none;
+    /* Its own compositing layer, so a new frame on the canvas doesn't make the
+       browser repaint the text and cards above it as well. */
+    will-change: transform;
+}
+
+/* Its pause button: small and quiet in the corner, there because WCAG asks for
+   a way to stop anything that moves beside text for more than five seconds. */
+.mesh-toggle,
+.mesh-toggle:focus {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid rgba(159, 210, 247, 0.25);
+    border-radius: 50%;
+    background-color: rgba(34, 40, 49, 0.85);
+    color: var(--text-muted);
+    opacity: 0.7;
+    cursor: pointer;
+    transition: opacity var(--ease), color var(--ease), border-color var(--ease);
+}
+
+.mesh-toggle svg {
+    width: 0.85rem;
+    height: 0.85rem;
+    fill: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .mesh-toggle:hover {
+        opacity: 1;
+        color: var(--accent);
+        border-color: var(--accent-dim);
+    }
+}
+
+.mesh-toggle:focus-visible {
+    opacity: 1;
+    color: var(--accent);
+    border-color: var(--accent-dim);
+}
+
+@media print {
+    .mesh-canvas,
+    .mesh-toggle {
+        display: none;
+    }
+}
+
 /* Every heading, everywhere — including the ones Materialize would otherwise
    leave at its own family and weight. */
 h1, h2, h3, h4, h5, h6 {

@@ -375,3 +375,71 @@ document.addEventListener('click', function (event) {
     trigger.addEventListener('blur', hide);
   });
 })();
+
+/* --------------------------------------------------------------------------
+   Drifting mesh: loads js/mesh-motion.js where it costs nothing.
+
+   Every visitor first gets the static triangle mesh (body.mesh-bg, a CSS
+   background). On a desktop the vertices may then start to drift, but the
+   script that moves them is fetched only after the page has loaded and the
+   browser is idle, and only on a device with a mouse, at least four cores and
+   (where the browser says) 4 GB of memory, on a connection better than 2G with
+   no data saver, for a visitor who has not asked for reduced motion or more
+   contrast. Phones and tablets never download it. If it gave up earlier in
+   this visit because frames ran slow, it is not tried again until the next.
+
+   Adding ?mesh=animate to the address skips the device and connection checks,
+   to preview it on a phone. Reduced motion and more contrast still win: they
+   are the visitor's own settings.
+   -------------------------------------------------------------------------- */
+
+(function () {
+  if (!document.body.classList.contains('mesh-bg')) {
+    return;
+  }
+
+  function matches(query) {
+    return window.matchMedia(query).matches;
+  }
+
+  if (matches('(prefers-reduced-motion: reduce)') || matches('(prefers-contrast: more)')) {
+    return;
+  }
+
+  const forced = new URLSearchParams(window.location.search).get('mesh') === 'animate';
+  const connection = navigator.connection || {};
+  let gaveUp = false;
+  try {
+    gaveUp = window.sessionStorage.getItem('mesh-motion') === 'off';
+  } catch (e) { /* storage blocked */ }
+
+  if (!forced && (gaveUp ||
+      !matches('(hover: hover) and (pointer: fine)') ||
+      connection.saveData ||
+      /2g/.test(connection.effectiveType || '') ||
+      (navigator.hardwareConcurrency || 4) < 4 ||
+      (navigator.deviceMemory || 4) < 4)) {
+    return;
+  }
+
+  function load() {
+    const script = document.createElement('script');
+    script.src = 'js/mesh-motion.js';
+    script.async = true;
+    document.head.appendChild(script);
+  }
+
+  function whenIdle() {
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(load, { timeout: 4000 });
+    } else {
+      window.setTimeout(load, 1500);
+    }
+  }
+
+  if (document.readyState === 'complete') {
+    whenIdle();
+  } else {
+    window.addEventListener('load', whenIdle, { once: true });
+  }
+})();
