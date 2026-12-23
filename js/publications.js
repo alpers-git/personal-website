@@ -163,6 +163,23 @@
       .trim();
   }
 
+  /* IEEE lets authors post the accepted manuscript of a paper it published on
+     their own site, provided the posted copy carries IEEE's copyright notice
+     and the DOI of the published version. The DOI button covers the second;
+     this prints the first, word for word from IEEE's posting policy, under the
+     buttons of every card whose data names IEEE as the copyright holder. */
+  function renderCopyright(pub) {
+    if (!pub.copyright || pub.copyright.holder !== 'IEEE') {
+      return '';
+    }
+
+    return '<small class="pub-card__notice">\u00A9 ' + escapeHtml(pub.copyright.year) + ' IEEE. ' +
+      'Personal use of this material is permitted. Permission from IEEE must be obtained for all other uses, ' +
+      'in any current or future media, including reprinting/republishing this material for advertising or ' +
+      'promotional purposes, creating new collective works, for resale or redistribution to servers or lists, ' +
+      'or reuse of any copyrighted component of this work in other works.</small>';
+  }
+
   function renderCard(pub, variant) {
     const note = pub.note ? ' <span class="pub-card__note">(' + escapeHtml(pub.note) + ')</span>' : '';
     const modifier = variant === 'compact' ? ' pub-card--compact' : '';
@@ -176,6 +193,7 @@
         '<p class="pub-card__authors">' + renderAuthors(pub.authors) + '</p>' +
       '</div>' +
       renderActions(pub) +
+      renderCopyright(pub) +
     '</article>';
   }
 

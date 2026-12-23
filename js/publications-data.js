@@ -21,6 +21,14 @@
  *   year      number, used to group the list
  *   teasers   array of image paths (thumbnails)
  *   links     optional { pdf, supplemental, code, arxiv, doi, project }
+ *             doi is the publisher's page for the paper; IEEE papers use
+ *             https://doi.org/<DOI>, which resolves to IEEE Xplore
+ *   copyright optional { holder: 'IEEE', year } for a paper IEEE published.
+ *             The card then prints IEEE's copyright notice in small type, the
+ *             condition on which IEEE lets the accepted manuscript (the PDF
+ *             link) be posted here. year is the one on the paper's © line:
+ *             the year IEEE first published it online, which can be a year
+ *             earlier than the issue year in `year`.
  *   bibtex    citation string, written with String.raw so LaTeX escapes
  *             such as \" and \& survive verbatim
  */
@@ -42,8 +50,12 @@ const PUBLICATIONS = [
     links: {
       pdf: 'research/quesvr.pdf',
       code: 'https://github.com/alpers-git/VIZ-INR',
-      arxiv: 'https://arxiv.org/abs/2607.28047'
+      arxiv: 'https://arxiv.org/abs/2607.28047',
+      // Linked although the DOI did not resolve yet on 2026-12-22, so the
+      // button works as soon as IEEE registers it.
+      doi: 'https://doi.org/10.1109/TVCG.2026.3767995'
     },
+    copyright: { holder: 'IEEE', year: 2026 },
     bibtex: String.raw`@inproceedings{Sahistan2026VizINR,
             author={Sahistan, Alper and Miao, Haichao and Li, Zhimin and Bremer, Peer-Timo and Levine, Joshua A. and Pascucci, Valerio},
             booktitle={2026 IEEE Visualization Conference},
@@ -107,8 +119,10 @@ const PUBLICATIONS = [
     teasers: ['images/mdwt/t1.png', 'images/mdwt/t2.png', 'images/mdwt/t5.png'],
     links: {
       pdf: 'research/authorsMDWT.pdf',
-      code: 'https://github.com/alpers-git/MDWTracker'
+      code: 'https://github.com/alpers-git/MDWTracker',
+      doi: 'https://doi.org/10.1109/TVCG.2026.3653310'
     },
+    copyright: { holder: 'IEEE', year: 2026 },
     bibtex: String.raw`@article{Sahistan2026MatMDWT,
   author = {Sahistan, Alper and Zellmann, Stefan and Miao, Haichao and Morrical, Nate and Wald, Ingo and Pascucci, Valerio},
   journal = {IEEE Transactions on Visualization and Computer Graphics},
@@ -127,15 +141,19 @@ const PUBLICATIONS = [
     year: 2026,
     teasers: ['images/FAIR_framework/t1.png'],
     links: {
-      pdf: 'research/TVCG_Web_Based_Vis.pdf'
+      pdf: 'research/TVCG_Web_Based_Vis.pdf',
+      doi: 'https://doi.org/10.1109/TVCG.2025.3642878'
     },
+    // First published online on 2025-12-11, ahead of its February 2026 issue.
+    copyright: { holder: 'IEEE', year: 2025 },
     bibtex: String.raw`@article{Panta2026FAIRPetascale,
   author = {Panta, Aashish and Sahistan, Alper and Huang, Xuan and Gooch, Amy A. and Scorzelli, Giorgio and Torres, Hector and Klein, Patrice and Ovando-Montejo, Gustavo A. and Lindstrom, Peter and Pascucci, Valerio},
-  journal = {IEEE Transactions on Visualization and Computer Graphics (to appear)},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
   title = {Expanding Access to Science Participation: A FAIR Framework for Petascale Data Visualization and Analytics},
   year = {2026},
   volume = {},
-  number = {}}`
+  number = {},
+  doi = {10.1109/TVCG.2025.3642878}}`
   },
   {
     id: 'mdwt-2025',
@@ -190,8 +208,10 @@ const PUBLICATIONS = [
     ],
     links: {
       pdf: 'research/Visualization_Large_Nontrivially.pdf',
-      code: 'https://github.com/ingowald/deepCompositing'
+      code: 'https://github.com/ingowald/deepCompositing',
+      doi: 'https://doi.org/10.1109/TVCG.2024.3427335'
     },
+    copyright: { holder: 'IEEE', year: 2024 },
     bibtex: String.raw`@article{Sahistan2024VisNonTrivialPart,
   author = {Sahistan, Alper and Demirci, Serkan and Wald, Ingo and Zellmann, Stefan and Barbosa, João and Morrical, Nate and G\"ud\"ukbay, U\^gur},
   journal = {IEEE Transactions on Visualization and Computer Graphics},
@@ -210,8 +230,10 @@ const PUBLICATIONS = [
     year: 2023,
     teasers: ['images/rbfs/teaser.png', 'images/rbfs/t2.png'],
     links: {
-      pdf: 'research/Attribute_Aware_RBFs.pdf'
+      pdf: 'research/Attribute_Aware_RBFs.pdf',
+      doi: 'https://doi.org/10.1109/TVCG.2023.3327366'
     },
+    copyright: { holder: 'IEEE', year: 2023 },
     bibtex: String.raw`@inproceedings{Morrical2023RBF,
   author = {Morrical, Nate and Zellmann, Stefan and Sahistan, Alper and Shriwise, Patrick and Pascucci, Valerio},
   booktitle = {2023 IEEE Visualization Conference (VIS)},
@@ -229,14 +251,17 @@ const PUBLICATIONS = [
     year: 2022,
     teasers: ['images/islands/t1.png', 'images/islands/t2.png', 'images/islands/t3.png', 'images/islands/t4.png'],
     links: {
-      pdf: 'research/islands-paper-compressed.pdf'
+      pdf: 'research/islands-paper-compressed.pdf',
+      doi: 'https://doi.org/10.1109/LDAV57265.2022.9966396'
     },
+    copyright: { holder: 'IEEE', year: 2022 },
     bibtex: String.raw`@inproceedings{Zellmann2022Islands,
   year = {2022},
   month = {oct},
   title = {Hybrid Image-/Data-Parallel Rendering Using Island Parallelism},
   booktitle = {The 12th IEEE Symposium on Large Data Analysis and Visualization},
-  author = {Zellmann, Stefan and Wald, Ingo and Barbosa, Joao and Demirci, Serkan and Sahistan, Alper and G\"ud\"ukbay, U\^gur}}`
+  author = {Zellmann, Stefan and Wald, Ingo and Barbosa, Joao and Demirci, Serkan and Sahistan, Alper and G\"ud\"ukbay, U\^gur},
+  doi = {10.1109/LDAV57265.2022.9966396}}`
   },
   {
     id: 'quick-clusters-2022',
@@ -246,14 +271,20 @@ const PUBLICATIONS = [
     year: 2022,
     teasers: ['images/quick_clusters/t2.jpg', 'images/quick_clusters/t3.png'],
     links: {
-      pdf: 'research/quick-clusters.pdf'
+      pdf: 'research/quick-clusters.pdf',
+      doi: 'https://doi.org/10.1109/TVCG.2022.3209418'
     },
+    // IEEE Xplore lists this paper as a U.S. Government work, a status that
+    // needs every author to be a U.S. Government employee; the authors'
+    // affiliations say otherwise, so it carries IEEE's notice like the rest.
+    copyright: { holder: 'IEEE', year: 2022 },
     bibtex: String.raw`@inproceedings{Morrical2022QuickClusters,
   year = {2022},
   month = {oct},
   title = {Quick Clusters: A GPU-Parallel Partitioning for Efficient Path Tracing of Unstructured Volumetric Grids},
   booktitle = {2022 IEEE Visualization Conference (VIS)},
-  author = {Morrical, Nate and Sahistan, Alper and G\"ud\"ukbay, U\^gur and Wald, Ingo and Pascucci, Valerio}}`
+  author = {Morrical, Nate and Sahistan, Alper and G\"ud\"ukbay, U\^gur and Wald, Ingo and Pascucci, Valerio},
+  doi = {10.1109/TVCG.2022.3209418}}`
   },
   {
     id: 'gpu-streaming-amr-2022',
@@ -286,8 +317,10 @@ const PUBLICATIONS = [
       'images/raytraced_shell/t4.png'
     ],
     links: {
-      pdf: 'research/tetMarch-preprint.pdf'
+      pdf: 'research/tetMarch-preprint.pdf',
+      doi: 'https://doi.org/10.1109/VIS49827.2021.9623298'
     },
+    copyright: { holder: 'IEEE', year: 2021 },
     bibtex: String.raw`@inproceedings{Sahistan2021ShellToShell,
   doi = {10.1109/VIS49827.2021.9623298},
   year = {2021},

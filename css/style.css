@@ -109,6 +109,7 @@ nav,
 .sidenav,
 .pub-card__venue,
 .pub-card__authors,
+.pub-card__notice,
 .pub-action,
 .year-nav,
 .pub-browse-all,
@@ -1827,6 +1828,19 @@ body.has-lightbox {
     white-space: nowrap;
 }
 
+/* IEEE's copyright notice (renderCopyright in js/publications.js). It has to
+   be there, but it is small print: the card's smallest and quietest type, set
+   just under the buttons whose PDF it qualifies. White at 65% is as dim as
+   the text can go and keep 4.5:1 contrast on the card's hover colour as well
+   as its resting one. */
+.pub-card__notice {
+    display: block;
+    margin-top: -0.3rem;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
 /* Compact variant used for "Recent Publications" on the home page. */
 .pub-card--compact {
     grid-template-columns: minmax(0, 1fr);
@@ -1878,6 +1892,13 @@ body.has-lightbox {
 
     .pub-card--compact .pub-card__actions {
         grid-column: 2;
+    }
+
+    /* Across the teasers' column too, so the notice adds one short band to
+       the foot of the card instead of a tall column of blank space beside
+       the teasers. */
+    .pub-card--compact .pub-card__notice {
+        grid-column: 1 / -1;
     }
 
     .pub-card--compact:not(:has(.pub-card__media)) .pub-card__body,
