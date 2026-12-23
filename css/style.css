@@ -861,6 +861,27 @@ nav ul.nav-links li.nav-dropdown > a {
     height: auto;
     min-height: min(500px, 80vh);
     padding-top: var(--nav-height);
+    box-shadow: var(--banner-shade-below);
+}
+
+/* The picture banners sit below the text: where a band of text (or the
+   footer) meets a banner, it casts a contact shadow onto the picture, dark
+   right at the edge and gone within about a rem and a half. Each shadow is an
+   inset one on the banner, which paints over its picture because Materialize
+   puts the picture at z-index -1, under the banner box. Text follows every
+   banner, so every banner is shaded along its bottom; along its top only where
+   a text band comes before it, as the first banner meets the nav there, not text. */
+:root {
+    --banner-shade-below:
+        inset 0 -12px 10px -10px rgba(0, 0, 0, 0.7),
+        inset 0 -32px 32px -24px rgba(0, 0, 0, 0.4);
+    --banner-shade-above:
+        inset 0 12px 10px -10px rgba(0, 0, 0, 0.7),
+        inset 0 32px 32px -24px rgba(0, 0, 0, 0.4);
+}
+
+.page-section + .parallax-container.banner {
+    box-shadow: var(--banner-shade-above), var(--banner-shade-below);
 }
 
 .banner > .section {
