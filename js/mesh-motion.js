@@ -208,7 +208,10 @@
       height = canvas.clientHeight;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Scaled to the rounded pixel size, not by dpr itself: at an odd window
+      // width and dpr 1.5 the canvas is 2138 pixels for 1425 * 1.5 = 2137.5, and
+      // scaling by dpr would leave its last column outside everything drawn.
+      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
       ctx.strokeStyle = mesh.stroke;
       ctx.lineWidth = 1;
     }
@@ -223,7 +226,13 @@
         py[i] = vy[i] + k * amp[i] * Math.sin(fy[i] * clock + gy[i]);
       }
 
-      ctx.clearRect(0, 0, width, height);
+      // Cleared in the canvas's own pixels, every one of them. A column the
+      // clear misses keeps each frame's lines on top of the last, and the
+      // faint mesh builds up there into solid streaks.
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
 
       const tx0 = Math.floor((-reach - ox) / T) - 1;
       const tx1 = Math.floor((width + reach - ox) / T);
