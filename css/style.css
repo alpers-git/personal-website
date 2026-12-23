@@ -357,23 +357,23 @@ nav .nav-wrapper > a:not(.sidenav-trigger) {
 
 /* Social icons in the nav all share the accent colour, and flash the same way
    as the name plate on tap (js/main.js drives .is-pressed). */
-.nav-social .iconify {
+.nav-social svg {
     color: var(--accent);
     transition: color var(--ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .nav-social:hover .iconify {
+    .nav-social:hover svg {
         color: var(--accent-bright);
     }
 }
 
-.nav-social:focus-visible .iconify {
+.nav-social:focus-visible svg {
     color: var(--accent-bright);
 }
 
-.nav-social.is-pressed .iconify,
-.nav-fx-icon.is-pressed .iconify {
+.nav-social.is-pressed svg,
+.nav-fx-icon.is-pressed svg {
     color: var(--text);
 }
 
@@ -615,7 +615,7 @@ nav ul.nav-links li > a.nav-cv:focus-visible {
     color: var(--ink);
 }
 
-.nav-fx-icon .iconify {
+.nav-fx-icon svg {
     width: 1.6em;
     height: 1.6em;
     color: var(--blue-light);
@@ -714,12 +714,21 @@ nav ul.nav-links li.nav-dropdown > a {
 
    The drawer is stacked above every nav on the site — the WebGL demo pages
    raise their own nav to 9999 to clear their canvas UI, so Materialize's
-   default 999 would leave the panel sliding in behind the bar there. */
+   default 999 would leave the panel sliding in behind the bar there.
+
+   Closed, the panel waits just past the right edge of the window, so any shadow
+   on it bleeds back in as a dark strip down the right of every page. It is only
+   shadowed while open; js/main.js keeps .is-open on until the slide-out has
+   finished, so the shadow leaves with the panel. */
 .sidenav {
     padding-top: var(--nav-height);
     background-color: var(--bg);
-    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.45);
+    box-shadow: none;
     z-index: 10000;
+}
+
+.sidenav.is-open {
+    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.45);
 }
 
 .sidenav-overlay {
@@ -766,7 +775,7 @@ nav ul.nav-links li.nav-dropdown > a {
 .sidenav li a,
 .sidenav li a i,
 .sidenav li a .material-icons,
-.sidenav li a .iconify {
+.sidenav li a svg {
     color: var(--text);
 }
 
@@ -787,7 +796,7 @@ nav ul.nav-links li.nav-dropdown > a {
 
 .sidenav li a:hover i,
 .sidenav li a:hover .material-icons,
-.sidenav li a:hover .iconify,
+.sidenav li a:hover svg,
 .sidenav li a.active i,
 .sidenav li a.active .material-icons {
     color: var(--accent);
@@ -1015,9 +1024,10 @@ nav ul.nav-links li.nav-dropdown > a {
     margin: 0;
 }
 
-/* Links in body copy: blue, solid underline. */
+/* Links in body copy: blue, solid underline. The teapot card is a link inside
+   an .info-block but not body copy, and is left to style itself. */
 .info-list a,
-.info-block a,
+.info-block a:not(.teapot-link),
 .project-item__desc a,
 .pub-noscript a,
 .copyright-note a {
@@ -1028,12 +1038,12 @@ nav ul.nav-links li.nav-dropdown > a {
 }
 
 .info-list a:hover,
-.info-block a:hover,
+.info-block a:not(.teapot-link):hover,
 .project-item__desc a:hover,
 .pub-noscript a:hover,
 .copyright-note a:hover,
 .info-list a:focus-visible,
-.info-block a:focus-visible,
+.info-block a:not(.teapot-link):focus-visible,
 .project-item__desc a:focus-visible,
 .pub-noscript a:focus-visible,
 .copyright-note a:focus-visible {
@@ -1092,10 +1102,13 @@ nav ul.nav-links li.nav-dropdown > a {
     transition: transform var(--ease);
 }
 
+/* The text stays white on hover and focus too; the global a:hover and
+   a:focus-visible rules would otherwise turn it link blue. */
 @media (hover: hover) and (pointer: fine) {
     .teapot-link:hover {
         background-color: rgba(255, 193, 7, 0.13);
         border-color: var(--accent);
+        color: var(--text);
     }
 
     .teapot-link:hover .teapot-link__icon {
@@ -1110,6 +1123,7 @@ nav ul.nav-links li.nav-dropdown > a {
 .teapot-link:focus-visible {
     background-color: rgba(255, 193, 7, 0.13);
     border-color: var(--accent);
+    color: var(--text);
 }
 
 /* --------------------------------------------------------------------------
@@ -1329,11 +1343,11 @@ body.has-lightbox {
     font-weight: 600;
 }
 
-.project-item__head .iconify {
+.project-item__head svg {
     color: var(--text);
 }
 
-.project-item__head a:hover .iconify {
+.project-item__head a:hover svg {
     color: var(--accent);
 }
 
@@ -1800,8 +1814,7 @@ body.has-lightbox {
 }
 
 /* One size for every action icon, set here rather than per-icon in the JS.
-   Iconify swaps the <span> for an <svg> carrying the same classes, and it sets
-   width/height as attributes — which CSS outranks, so both selectors hold. */
+   The SVGs carry width/height attributes as a fallback, which CSS outranks. */
 .pub-action__icon,
 .pub-action svg {
     flex: 0 0 auto;

@@ -222,6 +222,10 @@ document.addEventListener('click', function (event) {
 
 /* --------------------------------------------------------------------------
    Hover/focus image preview for project titles and inline terms.
+
+   data-image names the original figure; the panel shows the web-sized copy
+   that tools/optimize-images.py writes for it, and falls back to the original
+   for a preview added since the script last ran.
    -------------------------------------------------------------------------- */
 
 (function () {
@@ -240,6 +244,25 @@ document.addEventListener('click', function (event) {
   panel.appendChild(image);
   document.body.appendChild(panel);
 
+  /* images/teasers/curli.png -> images/thumbs/teasers/curli.webp, the same
+     mapping as thumbFor in js/publications.js. */
+  function thumbFor(src) {
+    return 'images/thumbs/' + src.replace(/^images\//, '').replace(/\.[^./]+$/, '.webp');
+  }
+
+  /* data-full is the convention js/publications.js uses for its cards: it is
+     cleared before the retry, so an original that is also missing cannot loop.
+     On a page that loads publications.js its document-level listener may do
+     this first, in which case this one finds data-full gone and stands down. */
+  image.addEventListener('error', function () {
+    const full = image.dataset.full;
+
+    if (full) {
+      delete image.dataset.full;
+      image.setAttribute('src', full);
+    }
+  });
+
   function position(pageX, pageY) {
     const viewportWidth = document.documentElement.clientWidth;
     const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
@@ -253,7 +276,10 @@ document.addEventListener('click', function (event) {
   }
 
   function show(trigger, pageX, pageY) {
-    image.setAttribute('src', trigger.getAttribute('data-image'));
+    const full = trigger.getAttribute('data-image');
+
+    image.dataset.full = full;
+    image.setAttribute('src', thumbFor(full));
     image.setAttribute('alt', trigger.textContent.trim());
     panel.style.setProperty('--preview-width', (trigger.getAttribute('data-preview-width') || '200') + 'px');
     panel.style.display = 'block';

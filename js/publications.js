@@ -10,23 +10,33 @@
 (function () {
   'use strict';
 
-  /* All icons come from one set (Iconify, already loaded for the nav) so they
-     share a baseline and a single size. The row previously mixed Material Icons
-     glyphs with an Iconify GitHub mark, which sat at a different optical size.
+  /* Inline SVG, so the icons draw with the page instead of popping in after a
+     script has fetched them. All from one set (Material Design Icons, plus the
+     Academicons arXiv mark) so they share a baseline and a single size, which
+     .pub-action svg in css/style.css sets.
 
-     `mdi:file-pdf-box` spells out PDF inside a document outline, so it reads as
-     "this is a PDF" at 1rem far better than Material's `picture_as_pdf`, whose
-     lettering blurs at small sizes. */
+     `pdf` spells out PDF inside a document outline, so it reads as "this is a
+     PDF" at 1rem far better than Material's `picture_as_pdf`, whose lettering
+     blurs at small sizes. */
   const ICONS = {
-    arrow: 'mdi:arrow-right',
-    pdf: 'mdi:file-pdf-box',
-    bibtex: 'mdi:format-quote-close',
-    code: 'mdi:github',
-    supplemental: 'mdi:file-document-outline',
-    doi: 'mdi:link-variant',
-    arxiv: 'academicons:arxiv',
-    project: 'mdi:web',
-    copy: 'mdi:content-copy'
+    // mdi:arrow-right
+    arrow: { viewBox: '0 0 24 24', path: 'M4 11v2h12l-5.5 5.5l1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5L16 11z' },
+    // mdi:file-pdf-box
+    pdf: { viewBox: '0 0 24 24', path: 'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-9.5 8.5c0 .8-.7 1.5-1.5 1.5H7v2H5.5V9H8c.8 0 1.5.7 1.5 1.5zm5 2c0 .8-.7 1.5-1.5 1.5h-2.5V9H13c.8 0 1.5.7 1.5 1.5zm4-3H17v1h1.5V13H17v2h-1.5V9h3zm-6.5 0h1v3h-1zm-5 0h1v1H7z' },
+    // mdi:format-quote-close
+    bibtex: { viewBox: '0 0 24 24', path: 'M14 17h3l2-4V7h-6v6h3M6 17h3l2-4V7H5v6h3z' },
+    // mdi:github
+    code: { viewBox: '0 0 24 24', path: 'M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2' },
+    // mdi:file-document-outline
+    supplemental: { viewBox: '0 0 24 24', path: 'M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2h7v5h5v11H6zm2 8v2h8v-2zm0 4v2h5v-2z' },
+    // mdi:link-variant
+    doi: { viewBox: '0 0 24 24', path: 'M10.59 13.41c.41.39.41 1.03 0 1.42c-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0a5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.98 2.98 0 0 0 0-4.24a2.98 2.98 0 0 0-4.24 0l-3.53 3.53a2.98 2.98 0 0 0 0 4.24m2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0a5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.98 2.98 0 0 0 0 4.24a2.98 2.98 0 0 0 4.24 0l3.53-3.53a2.98 2.98 0 0 0 0-4.24a.973.973 0 0 1 0-1.42' },
+    // academicons:arxiv
+    arxiv: { viewBox: '0 0 448 512', path: 'M62.258 8.006a22.22 22.22 0 0 0-20.929 13.448c-3.404 8.169-.96 13.898 6.506 24.59c10.935 16.09 122.178 149.673 122.178 149.673l-24.619 23.038c-20.74 20.735-21.632 48.566-2.34 67.852l28.663 27.3l-79.976 98.235c-6.21 6.614-10.053 18.221-6.585 26.552a22.7 22.7 0 0 0 21.21 14.06a20.23 20.23 0 0 0 15.249-7.536l95.122-88.437L363.33 496.39a27.14 27.14 0 0 0 18.418 7.61a25.3 25.3 0 0 0 7.335-1.108a27.66 27.66 0 0 0 18.4-18.99a25.6 25.6 0 0 0-6.481-23.69L272.219 305.195l23.062-21.443c17.198-15.504 17.29-42.455.197-58.076l-25.257-24.228L357.417 98.46l.115-.133l.103-.14c7.793-10.123 11.52-17.92 7.502-27.806a36.17 36.17 0 0 0-23.647-18.37a24 24 0 0 0-3.166-.212l-.006.018a28.52 28.52 0 0 0-18.252 8.123l-.203.166l-.19.173L218.6 151.925L79.261 18.253S70.995 8.213 62.258 8.006m276.06 51.214q1.115.004 2.22.148a29.3 29.3 0 0 1 17.719 13.81c2.246 5.523 1.554 10.01-6.506 20.484L264.861 196.3l-40.882-39.22l100.68-91.304a21.77 21.77 0 0 1 13.66-6.536zM175.077 201.127L395.19 464.872c4.32 5.408 7.02 10.818 5.18 16.914a20.25 20.25 0 0 1-13.463 14.037a17.6 17.6 0 0 1-5.17.784a19.8 19.8 0 0 1-13.293-5.56l-220.15-209.694c-17.317-17.316-14.698-40.33 2.158-57.186z' },
+    // mdi:web
+    project: { viewBox: '0 0 24 24', path: 'M16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2m-5.15 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56M14.34 14H9.66c-.1-.66-.16-1.32-.16-2s.06-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2M12 19.96c-.83-1.2-1.5-2.53-1.91-3.96h3.82c-.41 1.43-1.08 2.76-1.91 3.96M8 8H5.08A7.92 7.92 0 0 1 9.4 4.44C8.8 5.55 8.35 6.75 8 8m-2.92 8H8c.35 1.25.8 2.45 1.4 3.56A8 8 0 0 1 5.08 16m-.82-2C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2M12 4.03c.83 1.2 1.5 2.54 1.91 3.97h-3.82c.41-1.43 1.08-2.77 1.91-3.97M18.92 8h-2.95a15.7 15.7 0 0 0-1.38-3.56c1.84.63 3.37 1.9 4.33 3.56M12 2C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10a10 10 0 0 0 10-10A10 10 0 0 0 12 2' },
+    // mdi:content-copy
+    copy: { viewBox: '0 0 24 24', path: 'M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12z' }
   };
 
   const LABELS = {
@@ -47,9 +57,15 @@
     code: 'Code'
   };
 
-  function icon(kind) {
-    return '<span class="iconify pub-action__icon" data-icon="' + ICONS[kind] +
-      '" data-inline="false"></span>';
+  /* 1em tall and as wide as the artwork's aspect ratio, as the Iconify markup
+     these replaced was; the CSS sizes them in practice. */
+  function icon(kind, className) {
+    const glyph = ICONS[kind];
+    const box = glyph.viewBox.split(' ');
+    const width = Math.round(box[2] / box[3] * 100) / 100;
+
+    return '<svg class="' + (className || 'pub-action__icon') + '" width="' + width + 'em" height="1em" viewBox="' +
+      glyph.viewBox + '" aria-hidden="true" focusable="false"><path fill="currentColor" d="' + glyph.path + '"/></svg>';
   }
 
   function escapeHtml(value) {
@@ -329,7 +345,7 @@
         '<span class="pub-browse-all__title">All ' + total + ' publications</span>' +
         '<span class="pub-browse-all__hint">' + shown + ' most recent shown below</span>' +
       '</span>' +
-      '<span class="iconify pub-browse-all__arrow" data-icon="' + ICONS.arrow + '" data-inline="false"></span>' +
+      icon('arrow', 'pub-browse-all__arrow') +
     '</a>';
   }
 

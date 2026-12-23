@@ -9,17 +9,21 @@ originals untouched and writes the copies the pages reference:
 
   full-bleed backdrops   images/<name>.webp          same resolution
                          images/<name>-<w>w.webp     one per FULL_BLEED_WIDTHS
+  the intro portrait     images/portrait.webp        same resolution
+                         images/portrait-<w>w.webp   one per PORTRAITS width
   publication teasers    images/thumbs/<...>.webp    capped at THUMB_HEIGHT
+  hover previews         images/thumbs/<...>.webp    capped at PREVIEW_WIDTH
 
 Run it after adding or replacing any image:
 
     python tools/optimize-images.py            # only what is out of date
     python tools/optimize-images.py --force    # rebuild everything
 
-Teasers are discovered from js/publications-data.js, so adding a paper needs no
-change here. Until the script is re-run the new paper simply has no thumbnail
-and its card falls back to the original path - see renderTeasers in
-js/publications.js.
+Teasers are discovered from js/publications-data.js, and hover previews from
+the data-image attributes in index.html, so adding a paper or a project needs
+no change here. Until the script is re-run the new image simply has no
+thumbnail, and the page falls back to the original path - see renderTeasers in
+js/publications.js and the preview code in js/main.js.
 
 
 Choosing a codec
@@ -89,6 +93,17 @@ FULL_BLEED = {
     'images/other_dragon_2.png': [],
 }
 
+# The intro portrait is a photograph cropped square to cover its box, so it is
+# drawn as wide as the longer side of that box - which is the height of the text
+# beside it, and grows as narrow screens wrap that text onto more lines. Two
+# smaller copies plus the native 1014px one cover the range from 1x to 3x;
+# sizes= in index.html tells the browser which applies. A photograph shown
+# small, so a lower quality than the backdrops holds up.
+PORTRAIT_QUALITY = 85
+PORTRAITS = {
+    'images/portrait.jpeg': [400, 800],
+}
+
 # .pub-teaser is 11rem tall, 9rem in the compact cards on index.html. 480px
 # covers the larger of those on a 2.5x display, and every teaser is wider than
 # it is tall, so height is the binding dimension. The browser then scales these
@@ -97,6 +112,13 @@ FULL_BLEED = {
 THUMB_DIR = 'images/thumbs'
 THUMB_HEIGHT = 480
 THUMB_QUALITY = 90
+
+# The hover previews on index.html are drawn --preview-width wide (200px unless
+# a trigger asks for less) with the height following, so width is what binds,
+# and 600px covers that on a 3x display. They share THUMB_DIR, and the path
+# mapping, with the teasers. A figure used as both keeps the teaser copy, which
+# for every such figure on the site is the full source anyway.
+PREVIEW_WIDTH = 600
 
 # Animation is the one place per-frame quality is not affordable: the source GIF
 # is 13 MB over 196 frames. Even q65 holds 42.9 dB; 75 leaves margin and still
@@ -109,6 +131,7 @@ LOSSLESS_WHEN_BELOW = 40.0
 LOSSLESS_SIZE_RATIO = 2.5
 
 DATA_FILE = 'js/publications-data.js'
+PREVIEW_PAGE = 'index.html'
 
 
 def visible(image):
@@ -298,6 +321,12 @@ def teaser_sources():
     return list(found)
 
 
+def preview_sources():
+    """Every image a hover preview on index.html names, in order, de-duplicated."""
+    text = (ROOT / PREVIEW_PAGE).read_text(encoding='utf-8')
+    return list(dict.fromkeys(re.findall(r'data-image="(images/[^"]+)"', text)))
+
+
 def variant_path(rel, width):
     """images/backdrop.png -> images/backdrop-960w.webp
 
@@ -307,14 +336,18 @@ def variant_path(rel, width):
     return source.with_name(f'{source.stem}-{width}w.webp')
 
 
-def full_bleed_jobs():
-    """The native-width copy of each banner, plus one per width narrower than it.
+def responsive_jobs(sources, quality):
+    """The native-width copy of each image in a srcset table such as FULL_BLEED,
+    plus one per width narrower than it.
 
     A source is never enlarged to meet a width, so a 1280px original simply has
-    fewer entries in its set than a 1920px one."""
-    for rel, widths in FULL_BLEED.items():
+    fewer entries in its set than a 1920px one.
+
+    Each job is (source, output, cap, quality, srcset width): the last is the
+    width the output's srcset entry claims, None where no entry names one."""
+    for rel, widths in sources.items():
         src = ROOT / rel
-        yield src, src.with_suffix('.webp'), (None, None), FULL_BLEED_QUALITY
+        yield src, src.with_suffix('.webp'), (None, None), quality, None
 
         if not src.exists():
             continue
@@ -324,7 +357,7 @@ def full_bleed_jobs():
 
         for width in widths:
             if width < native_width:
-                yield src, ROOT / variant_path(rel, width), (width, None), FULL_BLEED_QUALITY
+                yield src, ROOT / variant_path(rel, width), (width, None), quality, width
 
 
 def thumb_path(rel):
@@ -346,10 +379,17 @@ def main():
                         help='re-encode even when the output is newer than its source')
     args = parser.parse_args()
 
-    jobs = list(full_bleed_jobs())
+    jobs = list(responsive_jobs(FULL_BLEED, FULL_BLEED_QUALITY))
+    jobs += responsive_jobs(PORTRAITS, PORTRAIT_QUALITY)
 
-    for rel in teaser_sources():
-        jobs.append((ROOT / rel, ROOT / thumb_path(rel), (None, THUMB_HEIGHT), THUMB_QUALITY))
+    teasers = teaser_sources()
+
+    for rel in teasers:
+        jobs.append((ROOT / rel, ROOT / thumb_path(rel), (None, THUMB_HEIGHT), THUMB_QUALITY, None))
+
+    for rel in preview_sources():
+        if rel not in teasers:
+            jobs.append((ROOT / rel, ROOT / thumb_path(rel), (PREVIEW_WIDTH, None), THUMB_QUALITY, None))
 
     before = after = 0
     skipped = 0
@@ -362,7 +402,7 @@ def main():
     print(f'{"":<46}{"before":>9}{"after":>9}{"saved":>7}{"PSNR":>9}   detail')
     print('-' * 108)
 
-    for src, dst, cap, quality in jobs:
+    for src, dst, cap, quality, srcset_width in jobs:
         if not src.exists():
             missing.append(src.relative_to(ROOT).as_posix())
             continue
@@ -386,10 +426,11 @@ def main():
         # srcset descriptors are written by hand in index.html and are only
         # honest if the file really is that wide. encode_still is free to fall
         # back to a native-size lossless copy when downscaling hurts the image,
-        # which is right for a teaser and would quietly break a banner's set.
+        # which is right for a teaser or a preview and would quietly break a
+        # srcset.
         with Image.open(io.BytesIO(data)) as written:
-            if cap[0] is not None and written.width != cap[0]:
-                raise SystemExit(f'{dst.name}: encoded {written.width}px wide, srcset expects {cap[0]}px')
+            if srcset_width is not None and written.width != srcset_width:
+                raise SystemExit(f'{dst.name}: encoded {written.width}px wide, srcset expects {srcset_width}px')
 
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(data)
