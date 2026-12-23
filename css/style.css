@@ -1431,9 +1431,11 @@ body.has-lightbox {
    Year navigation
 
    A flat rail of every year, identical on desktop and mobile. It is a slim
-   sticky toolbar with an opaque background and a bottom rule, so content
-   scrolling beneath it reads as intended rather than as the heading being
-   covered by a floating box.
+   sticky toolbar with a bottom rule. Where it sits in the page it is
+   see-through, so the triangle mesh runs on behind it instead of stopping at a
+   solid band. Once it sticks under the nav (.is-stuck, set by js/publications.js)
+   it turns solid across the whole window, so the publications scrolling beneath
+   it are covered and it reads as a second row of the nav, not a floating box.
    -------------------------------------------------------------------------- */
 
 /* This is a <nav>, and Materialize styles bare `nav` unscoped —
@@ -1448,14 +1450,24 @@ body.has-lightbox {
     height: auto;
     margin: 0 0 1.5rem;
     padding: 0;
-    background-color: var(--bg);
+    background-color: transparent;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: none;
+    /* The spread carries the solid colour out to the window's edges when stuck,
+       and the clip keeps it from spilling above or below the rail. Transparent
+       until then, which also cancels Materialize's nav shadows. */
+    box-shadow: 0 0 0 100vmax transparent;
+    clip-path: inset(0 -100vmax);
     color: var(--text);
     font-weight: 400;
     letter-spacing: normal;
     line-height: normal;
+    transition: background-color var(--ease), box-shadow var(--ease);
     z-index: 500;
+}
+
+.year-nav.is-stuck {
+    background-color: var(--bg);
+    box-shadow: 0 0 0 100vmax var(--bg);
 }
 
 .year-nav__inner {

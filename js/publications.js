@@ -282,6 +282,12 @@
     function update() {
       queued = false;
 
+      // The rail is see-through where it sits in the page and solid only once
+      // it is stuck under the nav, with the publications scrolling beneath it.
+      // Stuck is when its top has come to rest at its sticky offset.
+      const stuckAt = parseFloat(getComputedStyle(container).top);
+      container.classList.toggle('is-stuck', container.getBoundingClientRect().top <= stuckAt + 0.5);
+
       const doc = document.documentElement;
       const atBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 2;
       let match;
