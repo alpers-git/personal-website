@@ -78,4 +78,9 @@ const TEAPOT_GALLERY = [
     title: 'The humble gallery of the Utah teapot memorabilia.',
     description: 'Call me selfish but I am keeping them as my personal collection.'
   },
+  {
+    src: 'teapot_gallery/xmas.jpeg',
+    title: 'The collection, dressed for the season.',
+    description: 'Even a teapot signed by twelve pioneers of computer graphics has to dress up now and then.'
+  },
 ];
