@@ -139,8 +139,11 @@
          wide - the height of the image box, which is 130% of a banner that is
          at most min(500px, 80vh) tall. 130% * 80vh * 16/9 is 185vh, capped at
          1156px by the 500px. A browser that cannot parse the max()/min() falls
-         back to 100vw, which lands on the same candidate on any phone. -->
-    <div class="parallax image-wrapper"><img src="images/VeachAjar.webp" alt="" width="1920" height="1080"
+         back to 100vw, which lands on the same candidate on any phone.
+
+         data-focus is where the teapots are in the picture (42.5% across,
+         63.7% down); js/main.js keeps that point in the middle of the banner. -->
+    <div class="parallax image-wrapper" data-focus="0.425 0.637"><img src="images/VeachAjar.webp" alt="" width="1920" height="1080"
         srcset="images/VeachAjar-960w.webp 960w, images/VeachAjar-1280w.webp 1280w,
                 images/VeachAjar-1600w.webp 1600w, images/VeachAjar.webp 1920w"
         sizes="max(100vw, min(1156px, 185vh))" fetchpriority="high"></div>

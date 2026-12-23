@@ -43,9 +43,74 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   M.Parallax.init(document.querySelectorAll('.parallax'), {});
+  document.querySelectorAll('.parallax[data-focus]').forEach(frameParallax);
 
   document.body.classList.add('page_loaded');
 });
+
+/* --------------------------------------------------------------------------
+   Parallax framing (data-focus).
+
+   Materialize slides a banner's picture through it as the page scrolls: the
+   bottom of the picture shows while the banner comes in at the foot of the
+   window, the top while it leaves at the head. A banner already on screen
+   when the page opens - the About banner - starts part-way along, so what it
+   shows at first depends on the window's shape: on a wide window the picture
+   is far taller than the banner, and that first strip stopped above the
+   teapots.
+
+   data-focus="x y" names a point in the picture, as fractions of its width
+   and height. The picture is moved up by a fixed amount so that the point
+   sits in the middle of the banner's visible part (below the nav) while the
+   page is at the top, and across it is centred as far as the crop allows.
+   The move goes in the CSS translate property, which adds to the transform
+   Materialize animates instead of replacing it, so the parallax slides
+   exactly as far as before. It is capped so that the picture still covers
+   the banner for the rest of the scroll.
+   -------------------------------------------------------------------------- */
+
+function frameParallax(wrapper) {
+  const img = wrapper.querySelector('img');
+  const banner = wrapper.parentNode;
+  const focus = wrapper.getAttribute('data-focus').split(/\s+/).map(Number);
+  // From the width/height attributes, so it is known before the image loads.
+  const ratio = img.getAttribute('width') / img.getAttribute('height');
+
+  function update() {
+    const bannerH = banner.offsetHeight;
+    const boxW = img.offsetWidth;
+    const boxH = img.offsetHeight;
+    // The picture as object-fit: cover draws it, centred in the box.
+    const drawnW = Math.max(boxW, boxH * ratio);
+    const drawnH = drawnW / ratio;
+    const across = Math.min(0, Math.max(boxW - drawnW, boxW / 2 - focus[0] * drawnW));
+    const pointY = (boxH - drawnH) / 2 + focus[1] * drawnH;
+
+    // Materialize pins the box to the banner's foot and moves it down by
+    // progress x travel, progress running from 0 (banner entering at the
+    // bottom of the window) to 1 (leaving at the top). Where it stands with
+    // the page scrolled to the top:
+    const travel = boxH - bannerH;
+    const top = banner.getBoundingClientRect().top + window.scrollY;
+    const progress = (window.innerHeight - top) / (bannerH + window.innerHeight);
+    // The banner's top padding is the strip the fixed nav covers.
+    const target = (parseFloat(getComputedStyle(banner).paddingTop) + bannerH) / 2;
+    const shift = bannerH - boxH + progress * travel + pointY - target;
+    // Never down, or the banner's head would open a gap at the end of the
+    // scroll; never further up than the progress already made keeps covered.
+    const up = Math.min(Math.max(shift, 0), Math.max(progress, 0) * travel);
+
+    img.style.objectPosition = across + 'px 50%';
+    img.style.translate = '0 ' + (-up) + 'px';
+  }
+
+  update();
+  window.addEventListener('resize', update);
+  // The banner is as tall as its text, which reflows when the web fonts land.
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(update).observe(banner);
+  }
+}
 
 /* --------------------------------------------------------------------------
    Tap feedback for the amber nav controls.
