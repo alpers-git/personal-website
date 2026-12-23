@@ -96,6 +96,22 @@ body {
     overflow-x: hidden;
 }
 
+/* A faint triangle mesh behind the text of the home and publications pages,
+   the two that put class="mesh-bg" on <body>. images/mesh.svg is a tile that
+   repeats without a seam, drawn by tools/make-mesh.py: a few KB, no script.
+   It only shows on the page's own background; the picture banners, the nav,
+   the cards and the footer are opaque and cover it. Anyone who has asked their
+   system for more contrast gets the plain background. */
+body.mesh-bg {
+    background-image: url('../images/mesh.svg');
+}
+
+@media (prefers-contrast: more) {
+    body.mesh-bg {
+        background-image: none;
+    }
+}
+
 /* Every heading, everywhere — including the ones Materialize would otherwise
    leave at its own family and weight. */
 h1, h2, h3, h4, h5, h6 {
